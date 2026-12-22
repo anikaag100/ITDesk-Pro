@@ -15,7 +15,6 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Modal States
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [selectedTicketId, setSelectedTicketId] = useState(null);
   const [selectedTicketDetail, setSelectedTicketDetail] = useState(null);
@@ -89,36 +88,45 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans">
-      {/* Navbar */}
+    <div className="min-h-screen bg-[#F6F6F4] text-[#18181B] flex flex-col">
       <Navbar
         health={health}
         onOpenCreateModal={() => setIsCreateModalOpen(true)}
         onRefresh={handleRefresh}
       />
 
-      {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+        {/* Page Heading */}
+        <div className="mb-5 flex items-baseline justify-between gap-4">
+          <div>
+            <h1 className="text-lg font-semibold tracking-tight text-[#18181B]">Incidents</h1>
+            <p className="text-xs text-[#71717A] mt-0.5">
+              Monitor active alerts, track SLA deadlines, and run automated remediation scripts.
+            </p>
+          </div>
+          {loading && (
+            <span className="text-[11px] text-[#71717A]">Loading…</span>
+          )}
+        </div>
+
         {error && (
-          <div className="mb-6 p-4 bg-rose-950/80 border border-rose-800 text-rose-300 rounded-2xl flex items-center justify-between shadow-xl">
-            <div className="flex items-center space-x-3">
-              <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />
-              <span className="text-xs font-semibold">{error}</span>
+          <div className="mb-5 px-4 py-3 bg-[#FEF3F2] border border-[#FECDCA] text-[#B42318] rounded-md flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+              <span className="text-xs font-medium">{error}</span>
             </div>
             <button
               onClick={fetchInitialData}
-              className="px-3 py-1.5 bg-rose-900 hover:bg-rose-800 text-white font-bold text-xs rounded-lg transition-colors flex items-center space-x-1"
+              className="px-2.5 py-1 bg-white hover:bg-[#FEF3F2] border border-[#FECDCA] text-[#B42318] font-medium text-xs rounded transition-colors inline-flex items-center gap-1"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
+              <RefreshCw className="w-3 h-3" strokeWidth={1.75} />
               <span>Retry</span>
             </button>
           </div>
         )}
 
-        {/* Top Metrics Cards */}
         <MetricsOverview tickets={tickets} />
 
-        {/* Incidents Table / List */}
         <TicketList
           tickets={tickets}
           onSelectTicket={handleSelectTicket}
@@ -126,7 +134,6 @@ export default function App() {
         />
       </main>
 
-      {/* Modals & Drawers */}
       <CreateTicketModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
@@ -154,9 +161,11 @@ export default function App() {
         onRemediationComplete={handleRemediationComplete}
       />
 
-      {/* Footer */}
-      <footer className="border-t border-slate-900 bg-slate-950/80 py-4 text-center text-xs text-slate-500">
-        ITDesk-Pro — Automated IT Support & Incident Resolver
+      <footer className="border-t border-[#E5E5E0] bg-white/60 py-3.5 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto flex items-center justify-between text-[11px] text-[#71717A]">
+          <span>ITDesk-Pro</span>
+          <span>Automated IT Support &amp; Incident Resolver</span>
+        </div>
       </footer>
     </div>
   );

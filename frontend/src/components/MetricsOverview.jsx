@@ -1,74 +1,70 @@
 import React from 'react';
-import { AlertOctagon, CheckCircle2, Bot, Clock } from 'lucide-react';
 
 export default function MetricsOverview({ tickets = [] }) {
   const total = tickets.length;
-  const activeP1 = tickets.filter(t => t.priority === 'P1_CRITICAL' && t.status !== 'RESOLVED' && t.status !== 'CLOSED').length;
-  const autoResolved = tickets.filter(t => t.status === 'RESOLVED').length;
-  
-  // Compute SLA Health percentage
+  const openCount = tickets.filter((t) => t.status === 'OPEN' || t.status === 'IN_PROGRESS' || t.status === 'AUTO_RESOLVING').length;
+  const activeP1 = tickets.filter(
+    (t) => t.priority === 'P1_CRITICAL' && t.status !== 'RESOLVED' && t.status !== 'CLOSED'
+  ).length;
+  const autoResolved = tickets.filter((t) => t.status === 'RESOLVED').length;
+
   const now = new Date();
-  const compliantTickets = tickets.filter(t => {
+  const compliantTickets = tickets.filter((t) => {
     if (t.status === 'RESOLVED' || t.status === 'CLOSED') return true;
     return new Date(t.sla_deadline) > now;
   });
   const slaHealthPct = total > 0 ? Math.round((compliantTickets.length / total) * 100) : 100;
 
-  const cards = [
+  const metrics = [
     {
-      label: 'Total Incidents',
+      label: 'Total incidents',
       value: total,
-      subtext: 'Logged in system',
-      icon: Clock,
-      color: 'text-blue-400',
-      bgColor: 'bg-blue-950/40 border-blue-800/40',
+      detail: openCount === 1 ? '1 currently active' : `${openCount} currently active`,
+      dotColor: 'bg-[#71717A]',
     },
     {
-      label: 'Active P1 Critical',
+      label: 'Active P1 critical',
       value: activeP1,
-      subtext: activeP1 > 0 ? 'Urgent attention required' : 'All critical clear',
-      icon: AlertOctagon,
-      color: activeP1 > 0 ? 'text-rose-400 animate-pulse' : 'text-slate-400',
-      bgColor: activeP1 > 0 ? 'bg-rose-950/50 border-rose-800/60' : 'bg-slate-900 border-slate-800',
+      detail: activeP1 > 0 ? 'Immediate response needed' : 'No open critical alerts',
+      dotColor: activeP1 > 0 ? 'bg-[#D92D20]' : 'bg-[#A1A1AA]',
+      valueColor: activeP1 > 0 ? 'text-[#B42318]' : 'text-[#18181B]',
     },
     {
-      label: 'Auto-Resolved by Bot',
+      label: 'Resolved by bot',
       value: autoResolved,
-      subtext: 'Self-healing execution',
-      icon: Bot,
-      color: 'text-emerald-400',
-      bgColor: 'bg-emerald-950/40 border-emerald-800/40',
+      detail: total > 0 ? `${Math.round((autoResolved / total) * 100)}% of total volume` : 'No tickets yet',
+      dotColor: 'bg-[#2B7A4B]',
     },
     {
-      label: 'SLA Health Rate',
+      label: 'SLA compliance',
       value: `${slaHealthPct}%`,
-      subtext: 'Deadlines compliant',
-      icon: CheckCircle2,
-      color: slaHealthPct >= 90 ? 'text-emerald-400' : 'text-amber-400',
-      bgColor: 'bg-indigo-950/40 border-indigo-800/40',
+      detail: `${compliantTickets.length} of ${total} within target`,
+      dotColor: slaHealthPct >= 90 ? 'bg-[#2B7A4B]' : slaHealthPct >= 75 ? 'bg-[#DC6803]' : 'bg-[#D92D20]',
+      valueColor: slaHealthPct >= 90 ? 'text-[#18181B]' : slaHealthPct >= 75 ? 'text-[#9A4A00]' : 'text-[#B42318]',
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-      {cards.map((card, idx) => {
-        const Icon = card.icon;
-        return (
-          <div
-            key={idx}
-            className={`p-5 rounded-2xl border backdrop-blur-sm transition-all duration-200 ${card.bgColor} shadow-md flex items-center justify-between`}
-          >
-            <div>
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">{card.label}</p>
-              <h3 className="text-3xl font-extrabold text-white tracking-tight">{card.value}</h3>
-              <p className="text-xs text-slate-400 mt-1">{card.subtext}</p>
-            </div>
-            <div className={`p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 ${card.color}`}>
-              <Icon className="w-6 h-6" />
-            </div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 bg-white border border-[#E5E5E0] rounded-lg divide-y sm:divide-y-0 mb-5 overflow-hidden">
+      {metrics.map((item, idx) => (
+        <div
+          key={item.label}
+          className={`px-5 py-4 flex flex-col justify-between ${
+            idx > 0 ? 'lg:border-l lg:border-[#E5E5E0]' : ''
+          } ${idx === 1 || idx === 3 ? 'sm:border-l sm:border-[#E5E5E0]' : ''} ${
+            idx >= 2 ? 'sm:border-t sm:border-[#E5E5E0] lg:border-t-0' : ''
+          }`}
+        >
+          <div className="flex items-center gap-2 mb-2">
+            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${item.dotColor}`} />
+            <span className="text-xs font-medium text-[#52525B]">{item.label}</span>
           </div>
-        );
-      })}
+          <div className={`text-2xl font-semibold tracking-tight tabular-nums ${item.valueColor || 'text-[#18181B]'}`}>
+            {item.value}
+          </div>
+          <p className="text-[11px] text-[#71717A] mt-1">{item.detail}</p>
+        </div>
+      ))}
     </div>
   );
 }
